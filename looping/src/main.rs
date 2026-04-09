@@ -1,0 +1,18 @@
+use std::io;
+
+fn main() {
+    let mut x = 0;
+    let mut input = String::new();
+
+    while input.trim().to_lowercase() != "the letter e" {
+        println!("I am the beginning of the end, and the end of time and space. I am essential to creation, and I surround every place. What am I?");
+        input.clear();
+        io::stdin()
+            .read_line(&mut input)
+            .expect("Failed to read input");
+
+        x += 1;
+    }
+
+    println!("Number of trials: {}", x);
+}
