@@ -1,15 +1,20 @@
 pub fn delete_and_backspace(s: &mut String) {
-    let mut new = String::new();
+    let chars: Vec<char> = s.chars().collect();
+    let mut res = String::new();
+    let mut i = 0;
 
-    for c in s.chars() {
-        if c == '-' {
-            new.pop();
-        } else if c != '+' {
-            new.push(c);
+    while i < chars.len() {
+        if chars[i] == '-' {
+            res.pop();
+        } else if chars[i] == '+' {
+            i += 1; // skip the next character
+        } else {
+            res.push(chars[i]);
         }
+        i += 1;
     }
 
-    *s = new;
+    *s = res;
 }
 
 pub fn do_operations(v: &mut [String]) {
