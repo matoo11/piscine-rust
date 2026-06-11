@@ -24,7 +24,7 @@ pub fn title_case(input: &str) -> String {
             result.push(c);
         }
 
-        if c == ' ' {
+        if c.is_whitespace() {
             first = true;
         }
     }
