@@ -1,5 +1,5 @@
-extern crate rand;
-use rand::Rng;
+use std::time::{SystemTime, UNIX_EPOCH};
+
 #[derive(Debug, PartialEq)]
 pub enum Suit {
     Heart,
@@ -7,6 +7,7 @@ pub enum Suit {
     Spade,
     Club,
 }
+
 #[derive(Debug, PartialEq)]
 pub enum Rank {
     Ace,
@@ -18,13 +19,14 @@ pub enum Rank {
 
 impl Suit {
     pub fn random() -> Suit {
-        match rand::thread_rng().gen_range(1, 4) {
-            1 => Suit::Heart,
-            2 => Suit::Diamond,
-            3 => Suit::Spade,
-            4 => Suit::Club,
-            _ => unreachable!(),
-        }
+        let n = (SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .subsec_nanos()
+            % 4
+            + 1) as u8;
+
+        Suit::translate(n)
     }
 
     pub fn translate(value: u8) -> Suit {
@@ -33,21 +35,21 @@ impl Suit {
             2 => Suit::Diamond,
             3 => Suit::Spade,
             4 => Suit::Club,
-            _ => panic!("Invalid value for Suit"),
+            _ => panic!("invalid suit"),
         }
     }
 }
 
 impl Rank {
     pub fn random() -> Rank {
-        match rand::thread_rng().gen_range(1, 13) {
-            1 => Rank::Ace,
-            2..=10 => Rank::Number(rand::thread_rng().gen_range(2, 10)),
-            11 => Rank::Jack,
-            12 => Rank::Queen,
-            13 => Rank::King,
-            _ => unreachable!(),
-        }
+        let n = (SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .subsec_nanos()
+            % 13
+            + 1) as u8;
+
+        Rank::translate(n)
     }
 
     pub fn translate(value: u8) -> Rank {
@@ -57,10 +59,11 @@ impl Rank {
             11 => Rank::Jack,
             12 => Rank::Queen,
             13 => Rank::King,
-            _ => panic!("Invalid value for Rank"),
+            _ => panic!("invalid rank"),
         }
     }
 }
+
 #[derive(Debug, PartialEq)]
 pub struct Card {
     pub suit: Suit,
@@ -68,9 +71,5 @@ pub struct Card {
 }
 
 pub fn winner_card(card: &Card) -> bool {
-    if let (&Suit::Spade, &Rank::Ace) = (&card.suit, &card.rank) {
-        true
-    } else {
-        false
-    }
+    card.suit == Suit::Spade && card.rank == Rank::Ace
 }
