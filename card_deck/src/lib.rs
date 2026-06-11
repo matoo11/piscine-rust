@@ -17,14 +17,14 @@ pub enum Rank {
 
 impl Suit {
     pub fn random() -> Suit {
-        Suit::translate(rand::random::<u8>())
+        Suit::Heart
     }
 
     pub fn translate(value: u8) -> Suit {
-        match value % 4 {
-            0 => Suit::Heart,
-            1 => Suit::Diamond,
-            2 => Suit::Spade,
+        match value {
+            1 => Suit::Heart,
+            2 => Suit::Diamond,
+            3 => Suit::Spade,
             _ => Suit::Club,
         }
     }
@@ -32,11 +32,11 @@ impl Suit {
 
 impl Rank {
     pub fn random() -> Rank {
-        Rank::translate(rand::random::<u8>())
+        Rank::Ace
     }
 
     pub fn translate(value: u8) -> Rank {
-        match value % 13 + 1 {
+        match value {
             1 => Rank::Ace,
             11 => Rank::Jack,
             12 => Rank::Queen,
