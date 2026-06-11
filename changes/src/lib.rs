@@ -6,7 +6,7 @@ pub struct Light {
 
 impl Light {
     pub fn new(alias: &str) -> Self {
-        Self {
+        Light {
             alias: alias.to_string(),
             brightness: 0,
         }
@@ -14,9 +14,10 @@ impl Light {
 }
 
 pub fn change_brightness(lights: &mut [Light], alias: &str, value: u8) {
-    for light in lights {
+    for light in lights.iter_mut() {
         if light.alias == alias {
             light.brightness = value;
+            break;
         }
     }
 }
