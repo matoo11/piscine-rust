@@ -49,7 +49,7 @@ impl Form {
         let has_number = self.password.chars().any(|c| c.is_ascii_digit());
         let has_symbol = self.password.chars().any(|c| !c.is_ascii_alphanumeric());
 
-        if !has_letter || !has_number || !has_symbol {
+        if !(has_letter && has_number && has_symbol) {
             return Err(FormError::new(
                 "password",
                 self.password.clone(),
