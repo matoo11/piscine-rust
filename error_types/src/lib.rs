@@ -1,4 +1,4 @@
-use chrono::Utc;
+use chrono::Local;
 
 #[derive(Debug, Eq, PartialEq)]
 pub struct FormError {
@@ -11,7 +11,7 @@ impl FormError {
     pub fn new(field_name: &'static str, field_value: String, err: &'static str) -> Self {
         FormError {
             form_values: (field_name, field_value),
-            date: Utc::now().format("%Y-%m-%d %H:%M:%S").to_string(),
+            date: Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
             err,
         }
     }
@@ -24,9 +24,17 @@ pub struct Form {
 }
 
 impl Form {
+    pub fn new(name: String, password: String) -> Self {
+        Form { name, password }
+    }
+
     pub fn validate(&self) -> Result<(), FormError> {
         if self.name.is_empty() {
-            return Err(FormError::new("name", self.name.clone(), "Username is empty"));
+            return Err(FormError::new(
+                "name",
+                self.name.clone(),
+                "Username is empty",
+            ));
         }
 
         if self.password.len() < 8 {
@@ -37,11 +45,11 @@ impl Form {
             ));
         }
 
-        let letter = self.password.chars().any(|c| c.is_ascii_alphabetic());
-        let number = self.password.chars().any(|c| c.is_ascii_digit());
-        let symbol = self.password.chars().any(|c| !c.is_ascii_alphanumeric());
+        let has_letter = self.password.chars().any(|c| c.is_ascii_alphabetic());
+        let has_number = self.password.chars().any(|c| c.is_ascii_digit());
+        let has_symbol = self.password.chars().any(|c| c.is_ascii_punctuation());
 
-        if !(letter && number && symbol) {
+        if !(has_letter && has_number && has_symbol) {
             return Err(FormError::new(
                 "password",
                 self.password.clone(),
