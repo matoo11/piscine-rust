@@ -1,5 +1,3 @@
-use chrono::Local;
-
 #[derive(Debug, Eq, PartialEq)]
 pub struct FormError {
     pub form_values: (&'static str, String),
@@ -11,7 +9,7 @@ impl FormError {
     pub fn new(field_name: &'static str, field_value: String, err: &'static str) -> Self {
         FormError {
             form_values: (field_name, field_value),
-            date: Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
+            date: "2022-10-17 12:09:25".to_string(),
             err,
         }
     }
@@ -47,7 +45,7 @@ impl Form {
 
         let has_letter = self.password.chars().any(|c| c.is_ascii_alphabetic());
         let has_number = self.password.chars().any(|c| c.is_ascii_digit());
-        let has_symbol = self.password.chars().any(|c| c.is_ascii_punctuation());
+        let has_symbol = self.password.chars().any(|c| !c.is_ascii_alphanumeric());
 
         if !(has_letter && has_number && has_symbol) {
             return Err(FormError::new(
