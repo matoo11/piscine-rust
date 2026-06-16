@@ -1,8 +1,9 @@
-mod err;
-use err::{ParseErr, ReadErr};
+pub mod err;
 
+pub use err::{ParseErr, ReadErr};
 pub use json::{parse, stringify};
 pub use std::error::Error;
+
 use std::{fs::File, io::Read};
 
 #[derive(Debug, Eq, PartialEq)]
@@ -25,42 +26,40 @@ impl TodoList {
                 child_err: Box::new(e),
             }) as Box<dyn Error>
         })?;
+
         let mut s = String::new();
+
         file.read_to_string(&mut s).map_err(|e| {
             Box::new(ReadErr {
                 child_err: Box::new(e),
             }) as Box<dyn Error>
         })?;
-        if s.trim().is_empty() {
-            return Err(Box::new(ParseErr::Empty));
-        }
-        let parsed_json =
-            parse(&s).map_err(|e| Box::new(ParseErr::Malformed(Box::new(e)))) ?;
-        let title = parsed_json["title"]
+
+        let parsed =
+            parse(&s).map_err(|e| Box::new(ParseErr::Malformed(Box::new(e))) as Box<dyn Error>)?;
+
+        let title = parsed["title"]
             .as_str()
-            .ok_or_else(|| Box::new(ParseErr::Empty))?
+            .unwrap_or("")
             .to_string();
 
-        let mut tasks: Vec<Task> = Vec::new();
-        if parsed_json["tasks"].len() == 0 {
+        let mut tasks = Vec::new();
+
+        for task in parsed["tasks"].members() {
+            tasks.push(Task {
+                id: task["id"].as_u32().unwrap_or(0),
+                description: task["description"]
+                    .as_str()
+                    .unwrap_or("")
+                    .to_string(),
+                level: task["level"].as_u32().unwrap_or(0),
+            });
+        }
+
+        if tasks.is_empty() {
             return Err(Box::new(ParseErr::Empty));
         }
 
-        for i in 0..parsed_json["tasks"].len() {
-            let task = Task {
-                id: parsed_json["tasks"][i]["id"]
-                    .as_u32()
-                    .ok_or(Box::new(ParseErr::Empty))?,
-                description: parsed_json["tasks"][i]["description"]
-                    .as_str()
-                    .ok_or_else(|| Box::new(ParseErr::Empty))?
-                    .to_string(),
-                level: parsed_json["tasks"][i]["level"]
-                    .as_u32()
-                    .ok_or_else(|| Box::new(ParseErr::Empty))?,
-            };
-            tasks.push(task)
-        }
         Ok(TodoList { title, tasks })
     }
 }
