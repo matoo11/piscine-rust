@@ -1,7 +1,9 @@
+extern crate json;
+
 mod err;
 
 use err::{ParseErr, ReadErr};
-use std::{error::Error, fs};
+use std::{error::Error, fs, io};
 
 #[derive(Debug, Eq, PartialEq)]
 pub struct Task {
@@ -24,18 +26,47 @@ impl TodoList {
             }) as Box<dyn Error>
         })?;
 
-        let parsed = json::parse(&content)
-            .map_err(|e| Box::new(ParseErr::Malformed(Box::new(e))) as Box<dyn Error>)?;
+        let data = json::parse(&content).map_err(|e| {
+            Box::new(ParseErr::Malformed(Box::new(e))) as Box<dyn Error>
+        })?;
 
-        let title = parsed["title"].to_string();
+        let title = data["title"].as_str().ok_or_else(|| {
+            Box::new(ParseErr::Malformed(Box::new(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "missing title",
+            )))) as Box<dyn Error>
+        })?;
+
+        let arr = data["tasks"].members();
 
         let mut tasks = Vec::new();
 
-        for item in parsed["tasks"].members() {
+        for task in arr {
+            let id = task["id"].as_u32().ok_or_else(|| {
+                Box::new(ParseErr::Malformed(Box::new(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "missing id",
+                )))) as Box<dyn Error>
+            })?;
+
+            let description = task["description"].as_str().ok_or_else(|| {
+                Box::new(ParseErr::Malformed(Box::new(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "missing description",
+                )))) as Box<dyn Error>
+            })?;
+
+            let level = task["level"].as_u32().ok_or_else(|| {
+                Box::new(ParseErr::Malformed(Box::new(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "missing level",
+                )))) as Box<dyn Error>
+            })?;
+
             tasks.push(Task {
-                id: item["id"].as_u32().unwrap(),
-                description: item["description"].to_string(),
-                level: item["level"].as_u32().unwrap(),
+                id,
+                description: description.to_string(),
+                level,
             });
         }
 
@@ -43,6 +74,9 @@ impl TodoList {
             return Err(Box::new(ParseErr::Empty));
         }
 
-        Ok(TodoList { title, tasks })
+        Ok(TodoList {
+            title: title.to_string(),
+            tasks,
+        })
     }
 }

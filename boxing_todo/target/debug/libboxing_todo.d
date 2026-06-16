@@ -1,0 +1,1 @@
+/home/matooqy/Downloads/piscine-rust/boxing_todo/target/debug/libboxing_todo.rlib: /home/matooqy/Downloads/piscine-rust/boxing_todo/src/err.rs /home/matooqy/Downloads/piscine-rust/boxing_todo/src/lib.rs

@@ -1,4 +1,6 @@
-use std::{error::Error, fmt};
+use std::error::Error;
+use std::fmt;
+use std::fmt::Display;
 
 #[derive(Debug)]
 pub enum ParseErr {
@@ -6,9 +8,20 @@ pub enum ParseErr {
     Malformed(Box<dyn Error>),
 }
 
-impl fmt::Display for ParseErr {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Failed to parse todo file")
+impl Display for ParseErr {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "Fail to parse todo")
+    }
+}
+
+#[derive(Debug)]
+pub struct ReadErr {
+    pub child_err: Box<dyn Error>,
+}
+
+impl Display for ReadErr {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "Fail to read todo file")
     }
 }
 
@@ -21,19 +34,8 @@ impl Error for ParseErr {
     }
 }
 
-#[derive(Debug)]
-pub struct ReadErr {
-    pub child_err: Box<dyn Error>,
-}
-
-impl fmt::Display for ReadErr {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Failed to read todo file")
-    }
-}
-
 impl Error for ReadErr {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        Some(&*self.child_err)
+        Some(self.child_err.as_ref())
     }
 }
