@@ -1,6 +1,6 @@
 extern crate json;
 
-mod err;
+pub mod err;
 
 use err::{ParseErr, ReadErr};
 use std::{error::Error, fs, io};
@@ -37,36 +37,13 @@ impl TodoList {
             )))) as Box<dyn Error>
         })?;
 
-        let arr = data["tasks"].members();
-
         let mut tasks = Vec::new();
 
-        for task in arr {
-            let id = task["id"].as_u32().ok_or_else(|| {
-                Box::new(ParseErr::Malformed(Box::new(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "missing id",
-                )))) as Box<dyn Error>
-            })?;
-
-            let description = task["description"].as_str().ok_or_else(|| {
-                Box::new(ParseErr::Malformed(Box::new(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "missing description",
-                )))) as Box<dyn Error>
-            })?;
-
-            let level = task["level"].as_u32().ok_or_else(|| {
-                Box::new(ParseErr::Malformed(Box::new(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "missing level",
-                )))) as Box<dyn Error>
-            })?;
-
+        for task in data["tasks"].members() {
             tasks.push(Task {
-                id,
-                description: description.to_string(),
-                level,
+                id: task["id"].as_u32().unwrap_or(0),
+                description: task["description"].as_str().unwrap_or("").to_string(),
+                level: task["level"].as_u32().unwrap_or(0),
             });
         }
 
