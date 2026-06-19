@@ -1,0 +1,1 @@
+/home/matooqy/Downloads/piscine-rust/macro_calculator/target/debug/macro_calculator: /home/matooqy/Downloads/piscine-rust/macro_calculator/src/lib.rs /home/matooqy/Downloads/piscine-rust/macro_calculator/src/main.rs
