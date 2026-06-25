@@ -1,52 +1,63 @@
-use heck::{ToLowerCamelCase, ToSnakeCase};
 pub fn edit_distance(a: &str, b: &str) -> usize {
-    if a.is_empty() {
-        return b.len();
-    }
-    if b.is_empty() {
-        return a.len();
-    }
-
     let a: Vec<char> = a.chars().collect();
     let b: Vec<char> = b.chars().collect();
 
-    let mut dp = vec![vec![0; b.len() + 1]; a.len() + 1];
-
-    for i in 0..=a.len() {
-        dp[i][0] = i;
-    }
-
-    for j in 0..=b.len() {
-        dp[0][j] = j;
-    }
+    let mut dp: Vec<usize> = (0..=b.len()).collect();
 
     for i in 1..=a.len() {
+        let mut prev = dp[0];
+        dp[0] = i;
+
         for j in 1..=b.len() {
+            let temp = dp[j];
+
             if a[i - 1] == b[j - 1] {
-                dp[i][j] = dp[i - 1][j - 1];
+                dp[j] = prev;
             } else {
-                dp[i][j] = 1 + dp[i - 1][j]
-                    .min(dp[i][j - 1])
-                    .min(dp[i - 1][j - 1]);
+                dp[j] = 1 + prev.min(dp[j]).min(dp[j - 1]);
             }
+
+            prev = temp;
         }
     }
 
-    dp[a.len()][b.len()]
+    dp[b.len()]
+}
+
+fn valid_name(s: &str) -> bool {
+    if s.is_empty() {
+        return false;
+    }
+
+    for c in s.chars() {
+        if !c.is_alphanumeric() && c != '_' {
+            return false;
+        }
+    }
+
+    true
 }
 
 pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
+    if !valid_name(compared) {
+        return None;
+    }
+
     let compared = compared.to_lowercase();
     let expected = expected.to_lowercase();
 
     let distance = edit_distance(&compared, &expected);
+    let len = expected.chars().count();
 
-    let len = expected.len() as f64;
-    let similarity = ((len - distance as f64) / len) * 100.0;
-    let similarity = similarity.round() as i32;
+    if len == 0 {
+        return None;
+    }
 
-    if similarity > 50 {
-        Some(format!("{}%", similarity))
+    let similarity =
+        ((len.saturating_sub(distance)) as f64 / len as f64 * 100.0).round();
+
+    if similarity > 50.0 {
+        Some(format!("{}%", similarity as u32))
     } else {
         None
     }
