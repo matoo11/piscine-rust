@@ -2,14 +2,14 @@ pub fn parse_into_boxed(s: String) -> Vec<Box<u32>> {
     let mut result = Vec::new();
 
     for word in s.split_whitespace() {
-        let num = if word.ends_with('k') {
-            let n: f64 = word[..word.len() - 1].parse().unwrap();
-            (n * 1000.0) as u32
+        let value = if word.ends_with('k') {
+            let num = &word[..word.len() - 1];
+            (num.parse::<f32>().unwrap() * 1000.0) as u32
         } else {
             word.parse::<u32>().unwrap()
         };
 
-        result.push(Box::new(num));
+        result.push(Box::new(value));
     }
 
     result
