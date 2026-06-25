@@ -1,31 +1,37 @@
-fn edit_distance(a: &str, b: &str) -> usize {
-    let a: Vec<char> = a.chars().collect();
-    let b: Vec<char> = b.chars().collect();
-
-    let mut dp: Vec<usize> = (0..=b.len()).collect();
-
-    for i in 1..=a.len() {
-        let mut old = dp[0];
-        dp[0] = i;
-
-        for j in 1..=b.len() {
-            let temp = dp[j];
-
-            if a[i - 1] == b[j - 1] {
-                dp[j] = old;
-            } else {
-                dp[j] = 1 + old.min(dp[j]).min(dp[j - 1]);
-            }
-
-            old = temp;
-        }
+fn edit_distance_limit(a: &[char], b: &[char], limit: usize) -> usize {
+    if a.len().abs_diff(b.len()) > limit {
+        return limit + 1;
     }
 
-    dp[b.len()]
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    let mut curr = vec![0; b.len() + 1];
+
+    for i in 1..=a.len() {
+        curr[0] = i;
+        let mut best = curr[0];
+
+        for j in 1..=b.len() {
+            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
+
+            curr[j] = (prev[j] + 1)
+                .min(curr[j - 1] + 1)
+                .min(prev[j - 1] + cost);
+
+            best = best.min(curr[j]);
+        }
+
+        if best > limit {
+            return limit + 1;
+        }
+
+        prev.clone_from(&curr);
+    }
+
+    prev[b.len()]
 }
 
 fn valid_case(s: &str) -> bool {
-    if s.is_empty() || s.contains(' ') {
+    if s.is_empty() {
         return false;
     }
 
@@ -33,21 +39,26 @@ fn valid_case(s: &str) -> bool {
 }
 
 pub fn expected_variable(a: &str, b: &str) -> Option<String> {
-    if !valid_case(a) {
+    if !valid_case(a) || b.is_empty() {
         return None;
     }
 
     let a = a.to_lowercase();
     let b = b.to_lowercase();
 
-    let distance = edit_distance(&a, &b);
-    let len = b.chars().count();
+    let a_chars: Vec<char> = a.chars().collect();
+    let b_chars: Vec<char> = b.chars().collect();
 
-    if len == 0 {
+    let limit = b_chars.len() / 2;
+    let distance = edit_distance_limit(&a_chars, &b_chars, limit);
+
+    if distance > limit {
         return None;
     }
 
-    let percent = ((len.saturating_sub(distance)) * 100) / len;
+    let percent =
+        (((b_chars.len() - distance) as f64 / b_chars.len() as f64) * 100.0)
+            .round() as usize;
 
     if percent > 50 {
         Some(format!("{}%", percent))
