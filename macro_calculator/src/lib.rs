@@ -1,36 +1,42 @@
 use json::JsonValue;
+
 pub struct Food {
     pub name: String,
-    pub calories: [String; 2],
+    pub calories: (String, String),
     pub fats: f64,
     pub carbs: f64,
     pub proteins: f64,
     pub nbr_of_portions: f64,
 }
 
-pub fn calculate_macros(foods: Vec<Food>) -> JsonValue {
+pub fn calculate_macros(foods: &[Food]) -> JsonValue {
     let mut res = JsonValue::new_object();
-    let mut cals: f64 = 0.0;
-    let mut carbs: f64 = 0.0;
-    let mut proteins: f64 = 0.0;
-    let mut fats: f64 = 0.0;
-	let round = 10_f64.powi(2);
+
+    let mut cals = 0.0;
+    let mut carbs = 0.0;
+    let mut proteins = 0.0;
+    let mut fats = 0.0;
 
     for food in foods {
-        let x = food.calories[1]
-            .chars()
-            .filter(|&c| c.is_numeric()||c == '.')
-            .collect::<String>()
+        let kcal = food.calories.1
+            .replace("kcal", "")
             .parse::<f64>()
             .unwrap();
-        cals = cals + x * food.nbr_of_portions;
-        carbs = carbs + (food.carbs * food.nbr_of_portions);
-        fats = fats + (food.fats * food.nbr_of_portions);
-        proteins = proteins + (food.proteins * food.nbr_of_portions);
+
+        cals += kcal * food.nbr_of_portions;
+        carbs += food.carbs * food.nbr_of_portions;
+        proteins += food.proteins * food.nbr_of_portions;
+        fats += food.fats * food.nbr_of_portions;
     }
-    res.insert("cals", (cals*round).round()/round).unwrap();
-    res.insert("carbs", (carbs*round).round()/round).unwrap();
-    res.insert("proteins", (proteins*round).round()/round).unwrap();
-    res.insert("fats", (fats*round).round()/round).unwrap();
+
+    res["cals"] = round(cals).into();
+    res["carbs"] = round(carbs).into();
+    res["proteins"] = round(proteins).into();
+    res["fats"] = round(fats).into();
+
     res
+}
+
+fn round(n: f64) -> f64 {
+    (n * 100.0).round() / 100.0
 }
