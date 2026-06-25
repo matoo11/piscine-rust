@@ -1,20 +1,24 @@
 use case::CaseExt;
 
-pub fn expected_variable(a: &str, b: &str) -> Option<String> {
-    let is_snake = a == a.to_snake();
-    let is_camel = a == a.to_camel();
+pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
+    let is_snake = compared.contains('_');
+    let is_camel = !compared.contains('_')
+        && compared.chars().any(|c| c.is_uppercase());
 
     if !is_snake && !is_camel {
         return None;
     }
 
-    let distance = edit_distance(&a.to_lowercase(), &b.to_lowercase());
+    let compared = compared.to_lowercase();
+    let expected = expected.to_lowercase();
 
-    if distance > b.len() {
+    let distance = edit_distance(&compared, &expected);
+
+    if distance > expected.len() {
         return None;
     }
 
-    let similarity = ((b.len() - distance) * 100) / b.len();
+    let similarity = ((expected.len() - distance) * 100) / expected.len();
 
     if similarity > 50 {
         Some(format!("{}%", similarity))
@@ -24,27 +28,31 @@ pub fn expected_variable(a: &str, b: &str) -> Option<String> {
 }
 
 fn edit_distance(a: &str, b: &str) -> usize {
-    let a = a.as_bytes();
-    let b = b.as_bytes();
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
 
-    let mut row: Vec<usize> = (0..=b.len()).collect();
+    let mut dp = vec![vec![0; b.len() + 1]; a.len() + 1];
+
+    for i in 0..=a.len() {
+        dp[i][0] = i;
+    }
+
+    for j in 0..=b.len() {
+        dp[0][j] = j;
+    }
 
     for i in 1..=a.len() {
-        let mut prev = row[0];
-        row[0] = i;
-
         for j in 1..=b.len() {
-            let old = row[j];
-
             if a[i - 1] == b[j - 1] {
-                row[j] = prev;
+                dp[i][j] = dp[i - 1][j - 1];
             } else {
-                row[j] = 1 + prev.min(row[j]).min(row[j - 1]);
+                dp[i][j] = 1
+                    + dp[i - 1][j]
+                        .min(dp[i][j - 1])
+                        .min(dp[i - 1][j - 1]);
             }
-
-            prev = old;
         }
     }
 
-    row[b.len()]
+    dp[a.len()][b.len()]
 }
