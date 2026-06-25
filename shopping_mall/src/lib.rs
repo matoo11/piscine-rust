@@ -59,7 +59,6 @@ pub fn nbr_of_employees(mall: &Mall) -> usize {
 
     count
 }
-
 pub fn check_for_securities(
     mall: &mut Mall,
     guards: HashMap<String, Guard>,
@@ -67,9 +66,7 @@ pub fn check_for_securities(
     let mut total_size = 0;
 
     for floor in mall.floors.values() {
-        for store in floor.stores.values() {
-            total_size += store.square_meters;
-        }
+        total_size += floor.size_limit;
     }
 
     let needed = ((total_size as f64) / 200.0).ceil() as usize;
