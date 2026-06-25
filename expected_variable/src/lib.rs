@@ -1,30 +1,20 @@
 use case::CaseExt;
 
 pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
-    let is_snake = compared.chars().all(|c| c.is_ascii_lowercase() || c == '_');
+    let lower = compared.to_lowercase();
 
-    let is_camel = compared
-        .chars()
-        .next()
-        .map_or(false, |c| c.is_ascii_lowercase())
-        && compared.chars().any(|c| c.is_ascii_uppercase());
-    if !is_snake && !is_camel {
+    if lower != lower.to_snake() && lower != lower.to_camel() {
         return None;
     }
 
-    let compared = compared.to_lowercase();
-    let expected = expected.to_lowercase();
+    let distance = edit_distance(&lower, &expected.to_lowercase());
 
-    let distance = edit_distance(&compared, &expected);
+    let similarity = ((expected.len() as isize - distance as isize) as f64
+        / expected.len() as f64)
+        * 100.0;
 
-    if distance > expected.len() {
-        return None;
-    }
-
-    let similarity = ((expected.len() - distance) * 100) / expected.len();
-
-    if similarity > 50 {
-        Some(format!("{}%", similarity))
+    if similarity > 50.0 {
+        Some(format!("{}%", similarity.round() as usize))
     } else {
         None
     }
@@ -49,7 +39,10 @@ fn edit_distance(a: &str, b: &str) -> usize {
             if a[i - 1] == b[j - 1] {
                 dp[i][j] = dp[i - 1][j - 1];
             } else {
-                dp[i][j] = 1 + dp[i - 1][j].min(dp[i][j - 1]).min(dp[i - 1][j - 1]);
+                dp[i][j] =
+                    1 + dp[i - 1][j]
+                        .min(dp[i][j - 1])
+                        .min(dp[i - 1][j - 1]);
             }
         }
     }
