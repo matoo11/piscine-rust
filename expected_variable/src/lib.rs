@@ -1,6 +1,15 @@
 use heck::{ToLowerCamelCase, ToSnakeCase};
-
 pub fn edit_distance(a: &str, b: &str) -> usize {
+    if a.is_empty() {
+        return b.len();
+    }
+    if b.is_empty() {
+        return a.len();
+    }
+
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+
     let mut dp = vec![vec![0; b.len() + 1]; a.len() + 1];
 
     for i in 0..=a.len() {
@@ -10,9 +19,6 @@ pub fn edit_distance(a: &str, b: &str) -> usize {
     for j in 0..=b.len() {
         dp[0][j] = j;
     }
-
-    let a = a.as_bytes();
-    let b = b.as_bytes();
 
     for i in 1..=a.len() {
         for j in 1..=b.len() {
@@ -30,22 +36,14 @@ pub fn edit_distance(a: &str, b: &str) -> usize {
 }
 
 pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
-    let lower = compared.to_lowercase();
+    let compared = compared.to_lowercase();
+    let expected = expected.to_lowercase();
 
-    let is_snake = lower == lower.to_snake_case();
-    let is_camel = compared == compared.to_lower_camel_case();
+    let distance = edit_distance(&compared, &expected);
 
-    if !is_snake && !is_camel {
-        return None;
-    }
-
-    let distance = edit_distance(
-        &compared.to_lowercase(),
-        &expected.to_lowercase(),
-    );
-
-    let similarity =
-        ((expected.len().saturating_sub(distance)) * 100) / expected.len();
+    let len = expected.len() as f64;
+    let similarity = ((len - distance as f64) / len) * 100.0;
+    let similarity = similarity.round() as i32;
 
     if similarity > 50 {
         Some(format!("{}%", similarity))
