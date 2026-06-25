@@ -4,25 +4,23 @@ pub use mall::*;
 
 use std::collections::HashMap;
 
-pub fn biggest_store(mall: &Mall) -> (String, Store) {
-    let mut name = String::new();
-    let mut store: Option<Store> = None;
+pub fn biggest_store(mall: &Mall) -> (&String, Store) {
+    let mut result: Option<(&String, Store)> = None;
 
     for floor in mall.floors.values() {
-        for (n, s) in &floor.stores {
-            if store.is_none()
-                || s.square_meters > store.as_ref().unwrap().square_meters
+        for (name, store) in &floor.stores {
+            if result.is_none()
+                || store.square_meters > result.as_ref().unwrap().1.square_meters
             {
-                name = n.clone();
-                store = Some(s.clone());
+                result = Some((name, store.clone()));
             }
         }
     }
 
-    (name, store.unwrap())
+    result.unwrap()
 }
 
-pub fn highest_paid_employee(mall: &Mall) -> Vec<(String, Employee)> {
+pub fn highest_paid_employee(mall: &Mall) -> Vec<(&String, Employee)> {
     let mut max_salary = 0.0;
 
     for floor in mall.floors.values() {
@@ -41,7 +39,7 @@ pub fn highest_paid_employee(mall: &Mall) -> Vec<(String, Employee)> {
         for store in floor.stores.values() {
             for (name, employee) in &store.employees {
                 if employee.salary == max_salary {
-                    result.push((name.clone(), *employee));
+                    result.push((name, *employee));
                 }
             }
         }
@@ -94,8 +92,7 @@ pub fn cut_or_raise(mall: &mut Mall) {
     for floor in mall.floors.values_mut() {
         for store in floor.stores.values_mut() {
             for employee in store.employees.values_mut() {
-                let hours =
-                    employee.working_hours.1 - employee.working_hours.0;
+                let hours = employee.working_hours.1 - employee.working_hours.0;
 
                 if hours >= 10 {
                     employee.salary *= 1.1;
