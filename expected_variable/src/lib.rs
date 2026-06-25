@@ -4,23 +4,17 @@ pub fn expected_variable(a: &str, b: &str) -> Option<String> {
     let a_low = a.to_lowercase();
     let b_low = b.to_lowercase();
 
-    if a_low != a_low.to_camel()
-        && a_low != a_low.to_snake()
-    {
+    if a_low != a_low.to_camel() && a_low != a_low.to_snake() {
         return None;
     }
 
     let distance = edit_distance(&a_low, &b_low);
-    let len = b_low.len();
 
-    if len == 0 {
-        return None;
-    }
+    let similarity =
+        ((b_low.len() as f64 - distance as f64) / b_low.len() as f64) * 100.0;
 
-    let percent = ((len - distance) * 100) / len;
-
-    if percent > 50 {
-        Some(format!("{}%", percent))
+    if similarity > 50.0 {
+        Some(format!("{}%", similarity.floor() as usize))
     } else {
         None
     }
