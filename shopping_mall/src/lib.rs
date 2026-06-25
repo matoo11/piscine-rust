@@ -74,17 +74,19 @@ pub fn check_for_securities(
 
     let needed = ((total_size as f64) / 200.0).ceil() as usize;
 
-    if mall.guards.len() < needed {
-        let mut missing = needed - mall.guards.len();
+    if mall.guards.len() >= needed {
+        return;
+    }
 
-        for (name, guard) in guards {
-            if missing == 0 {
-                break;
-            }
+    let mut missing = needed - mall.guards.len();
 
-            mall.guards.insert(name, guard);
-            missing -= 1;
+    for (name, guard) in guards {
+        if missing == 0 {
+            break;
         }
+
+        mall.guards.insert(name, guard);
+        missing -= 1;
     }
 }
 
@@ -93,11 +95,12 @@ pub fn cut_or_raise(mall: &mut Mall) {
         for store in floor.stores.values_mut() {
             for employee in store.employees.values_mut() {
                 let hours = employee.working_hours.1 - employee.working_hours.0;
+                let amount = employee.salary * 0.1;
 
                 if hours >= 10 {
-                    employee.salary *= 1.1;
+                    employee.salary += amount;
                 } else {
-                    employee.salary *= 0.9;
+                    employee.salary -= amount;
                 }
             }
         }
