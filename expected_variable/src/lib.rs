@@ -1,68 +1,53 @@
-fn edit_distance_limit(a: &[char], b: &[char], limit: usize) -> usize {
-    if a.len().abs_diff(b.len()) > limit {
-        return limit + 1;
-    }
-
-    let mut prev: Vec<usize> = (0..=b.len()).collect();
-    let mut curr = vec![0; b.len() + 1];
-
-    for i in 1..=a.len() {
-        curr[0] = i;
-        let mut best = curr[0];
-
-        for j in 1..=b.len() {
-            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
-
-            curr[j] = (prev[j] + 1)
-                .min(curr[j - 1] + 1)
-                .min(prev[j - 1] + cost);
-
-            best = best.min(curr[j]);
-        }
-
-        if best > limit {
-            return limit + 1;
-        }
-
-        prev.clone_from(&curr);
-    }
-
-    prev[b.len()]
-}
-
-fn valid_case(s: &str) -> bool {
-    if s.is_empty() {
-        return false;
-    }
-
-    s.chars().all(|c| c.is_alphanumeric() || c == '_')
-}
+use case::CaseExt;
 
 pub fn expected_variable(a: &str, b: &str) -> Option<String> {
-    if !valid_case(a) || b.is_empty() {
+    let a_low = a.to_lowercase();
+    let b_low = b.to_lowercase();
+
+    if a_low != a_low.to_camel()
+        && a_low != a_low.to_snake()
+    {
         return None;
     }
 
-    let a = a.to_lowercase();
-    let b = b.to_lowercase();
+    let distance = edit_distance(&a_low, &b_low);
+    let len = b_low.len();
 
-    let a_chars: Vec<char> = a.chars().collect();
-    let b_chars: Vec<char> = b.chars().collect();
-
-    let limit = b_chars.len() / 2;
-    let distance = edit_distance_limit(&a_chars, &b_chars, limit);
-
-    if distance > limit {
+    if len == 0 {
         return None;
     }
 
-    let percent =
-        (((b_chars.len() - distance) as f64 / b_chars.len() as f64) * 100.0)
-            .round() as usize;
+    let percent = ((len - distance) * 100) / len;
 
     if percent > 50 {
         Some(format!("{}%", percent))
     } else {
         None
     }
+}
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a = a.as_bytes();
+    let b = b.as_bytes();
+
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+
+    for i in 1..=a.len() {
+        let mut prev = row[0];
+        row[0] = i;
+
+        for j in 1..=b.len() {
+            let old = row[j];
+
+            if a[i - 1] == b[j - 1] {
+                row[j] = prev;
+            } else {
+                row[j] = 1 + prev.min(row[j]).min(row[j - 1]);
+            }
+
+            prev = old;
+        }
+    }
+
+    row[b.len()]
 }
