@@ -1,43 +1,57 @@
-fn edit_distance(source: &str, target: &str) -> usize {
-    let len1 = source.chars().count();
-    let len2 = target.chars().count();
-    let mut x = vec![vec![0; len2 + 1]; len1 + 1];
-    for i in 0..=len1 {
-        for j in 0..=len2 {
-            if i == 0 {
-                x[i][j] = j;
-            } else if j == 0 {
-                x[i][j] = i;
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+
+    let mut dp: Vec<usize> = (0..=b.len()).collect();
+
+    for i in 1..=a.len() {
+        let mut old = dp[0];
+        dp[0] = i;
+
+        for j in 1..=b.len() {
+            let temp = dp[j];
+
+            if a[i - 1] == b[j - 1] {
+                dp[j] = old;
             } else {
-                let cost = if source.chars().nth(i - 1) == target.chars().nth(j - 1) {
-                    0
-                } else {
-                    1
-                };
-                x[i][j] = (x[i - 1][j - 1] + cost)
-                    .min(x[i - 1][j] + 1)
-                    .min(x[i][j - 1] + 1);
+                dp[j] = 1 + old.min(dp[j]).min(dp[j - 1]);
             }
+
+            old = temp;
         }
     }
-    x[len1][len2]
+
+    dp[b.len()]
 }
-fn is_snake_case(s: &str) -> bool {
-    s.chars().all(|c| c.is_lowercase() || c == '_')
+
+fn valid_case(s: &str) -> bool {
+    if s.is_empty() || s.contains(' ') {
+        return false;
+    }
+
+    s.chars().all(|c| c.is_alphanumeric() || c == '_')
 }
+
 pub fn expected_variable(a: &str, b: &str) -> Option<String> {
-    if a.contains(' ') || b.contains(' ') {
+    if !valid_case(a) {
         return None;
     }
-    let snake_a = a.to_lowercase();
-    let snake_b = b.to_lowercase();
-    if is_snake_case(&snake_a) && is_snake_case(&snake_b) {
-        let distance = edit_distance(&snake_a, &snake_b);
-        let similarity = 1.0 - (distance as f64 / b.len() as f64);
-        let res = (similarity * 100.0).round();
-        if res > 50.0 {
-            return Some(format!("{}%", res));
-        }
+
+    let a = a.to_lowercase();
+    let b = b.to_lowercase();
+
+    let distance = edit_distance(&a, &b);
+    let len = b.chars().count();
+
+    if len == 0 {
+        return None;
     }
-    None
+
+    let percent = ((len.saturating_sub(distance)) * 100) / len;
+
+    if percent > 50 {
+        Some(format!("{}%", percent))
+    } else {
+        None
+    }
 }
