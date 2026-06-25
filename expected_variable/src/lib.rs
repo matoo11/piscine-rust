@@ -1,10 +1,13 @@
 use case::CaseExt;
 
 pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
-    let is_snake = compared.contains('_');
-    let is_camel = !compared.contains('_')
-        && compared.chars().any(|c| c.is_uppercase());
+    let is_snake = compared.chars().all(|c| c.is_ascii_lowercase() || c == '_');
 
+    let is_camel = compared
+        .chars()
+        .next()
+        .map_or(false, |c| c.is_ascii_lowercase())
+        && compared.chars().any(|c| c.is_ascii_uppercase());
     if !is_snake && !is_camel {
         return None;
     }
@@ -46,10 +49,7 @@ fn edit_distance(a: &str, b: &str) -> usize {
             if a[i - 1] == b[j - 1] {
                 dp[i][j] = dp[i - 1][j - 1];
             } else {
-                dp[i][j] = 1
-                    + dp[i - 1][j]
-                        .min(dp[i][j - 1])
-                        .min(dp[i - 1][j - 1]);
+                dp[i][j] = 1 + dp[i - 1][j].min(dp[i][j - 1]).min(dp[i - 1][j - 1]);
             }
         }
     }
