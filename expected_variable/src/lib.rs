@@ -1,20 +1,23 @@
 use case::CaseExt;
 
 pub fn expected_variable(a: &str, b: &str) -> Option<String> {
-    let a_low = a.to_lowercase();
-    let b_low = b.to_lowercase();
+    let is_snake = a == a.to_snake();
+    let is_camel = a == a.to_camel();
 
-    if a_low != a_low.to_camel() && a_low != a_low.to_snake() {
+    if !is_snake && !is_camel {
         return None;
     }
 
-    let distance = edit_distance(&a_low, &b_low);
+    let distance = edit_distance(&a.to_lowercase(), &b.to_lowercase());
 
-    let similarity =
-        ((b_low.len() as f64 - distance as f64) / b_low.len() as f64) * 100.0;
+    if distance > b.len() {
+        return None;
+    }
 
-    if similarity > 50.0 {
-        Some(format!("{}%", similarity.floor() as usize))
+    let similarity = ((b.len() - distance) * 100) / b.len();
+
+    if similarity > 50 {
+        Some(format!("{}%", similarity))
     } else {
         None
     }
