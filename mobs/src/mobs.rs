@@ -1,8 +1,8 @@
 pub mod boss;
 pub mod member;
 
-use crate::boss::Boss;
-use crate::member::{Member, Role};
+use boss::Boss;
+use member::Member;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, PartialEq, Clone)]
@@ -16,7 +16,7 @@ pub struct Mob {
 
 impl Mob {
     pub fn new(name: &str, boss: Boss) -> Self {
-        Self {
+        Mob {
             name: name.to_string(),
             boss,
             members: HashMap::new(),
@@ -25,59 +25,56 @@ impl Mob {
         }
     }
 
-    pub fn recruit(&mut self, info: (&str, u32)) {
-        self.members
-            .insert(info.0.to_string(), Member::new(info.1));
+    pub fn recruit(&mut self, member_info: (&str, u32)) {
+        let (name, age) = member_info;
+        self.members.insert(name.to_string(), Member::new(age));
     }
 
     pub fn attack(&mut self, other: &mut Mob) {
-        let my = self.power();
-        let his = other.power();
+        let self_power = self.power_combat_score();
+        let other_power = other.power_combat_score();
 
-        let (lose, win) = if my > his {
+        let (loser, winner) = if self_power > other_power {
             (other, self)
         } else {
+            // In case of draw, attacker loses
             (self, other)
         };
 
-        let key = lose
+        // Remove youngest member from loser
+        if let Some((name, _)) = loser
             .members
             .iter()
-            .min_by_key(|(_, m)| m.age)
-            .map(|(n, _)| n.clone());
-
-        if let Some(k) = key {
-            lose.members.remove(&k);
+            .min_by_key(|(_, member)| member.age)
+            .map(|(n, m)| (n.clone(), m.clone()))
+        {
+            loser.members.remove(&name);
         }
 
-        if lose.members.is_empty() {
-            win.cities.extend(lose.cities.drain());
-            win.wealth += lose.wealth;
-            lose.wealth = 0;
+        if loser.members.is_empty() {
+            winner.cities.extend(loser.cities.drain());
+            winner.wealth += loser.wealth;
+            loser.wealth = 0;
         }
     }
 
-    pub fn steal(&mut self, other: &mut Mob, money: u64) {
-        let x = money.min(other.wealth);
-        other.wealth -= x;
-        self.wealth += x;
+    pub fn steal(&mut self, target: &mut Mob, amount: u64) {
+        let steal_amount = amount.min(target.wealth);
+        target.wealth -= steal_amount;
+        self.wealth += steal_amount;
     }
 
     pub fn conquer_city(&mut self, mobs: &[&Mob], city: String) {
-        if mobs.iter().all(|m| !m.cities.contains(&city)) {
+        let city_exists = mobs.iter().any(|mob| mob.cities.contains(&city));
+        if !city_exists {
             self.cities.insert(city);
         }
     }
 
-    fn power(&self) -> u32 {
+    fn power_combat_score(&self) -> u32 {
         self.members
             .values()
-            .map(|m| match m.role {
-                Role::Associate => 1,
-                Role::Soldier => 2,
-                Role::Caporegime => 3,
-                Role::Underboss => 4,
-            })
+            .map(|member| member.role as u32)
             .sum()
     }
 }
