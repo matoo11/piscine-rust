@@ -1,47 +1,53 @@
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct GameSession {
     pub id: u32,
-    pub p1: (String, u32),
-    pub p2: (String, u32),
-    pub nb_games: u32,
+    pub player1: (String, u32),
+    pub player2: (String, u32),
+    pub max_games: u32,
 }
 
 impl GameSession {
-    pub fn new(id: u32, p1_name: String, p2_name: String, nb_games: u32) -> GameSession {
+    pub fn new(id: u32, p1_name: String, p2_name: String, max_games: u32) -> GameSession {
         GameSession {
             id,
-            p1: (p1_name, 0),
-            p2: (p2_name, 0),
-            nb_games,
+            player1: (p1_name, 0),
+            player2: (p2_name, 0),
+            max_games,
         }
     }
 
-    fn is_finished(&self) -> bool {
-        let needed = self.nb_games / 2 + 1;
-        self.p1.1 >= needed || self.p2.1 >= needed
+    fn needed_to_win(&self) -> u32 {
+        self.max_games / 2 + 1
     }
 
-    pub fn read_winner(&self) -> Option<&(String, u32)> {
-        if !self.is_finished() {
-            return None;
-        }
-
-        match self.p1.1.cmp(&self.p2.1) {
-            std::cmp::Ordering::Greater => Some(&self.p1),
-            std::cmp::Ordering::Less => Some(&self.p2),
-            std::cmp::Ordering::Equal => None,
-        }
+    fn game_over(&self) -> bool {
+        let win_score = self.needed_to_win();
+        self.player1.1 == win_score || self.player2.1 == win_score
     }
 
-    pub fn update_score(&mut self, user_name: &str) {
-        if self.is_finished() {
+    pub fn update_score(&mut self, name: &str) {
+        if self.game_over() {
             return;
         }
 
-        if self.p1.0 == user_name {
-            self.p1.1 += 1;
-        } else if self.p2.0 == user_name {
-            self.p2.1 += 1;
+        if self.player1.0 == name {
+            self.player1.1 += 1;
+        } else if self.player2.0 == name {
+            self.player2.1 += 1;
+        }
+    }
+
+    pub fn read_winner(&self) -> Option<&(String, u32)> {
+        if !self.game_over() {
+            return None;
+        }
+
+        if self.player1.1 > self.player2.1 {
+            Some(&self.player1)
+        } else if self.player2.1 > self.player1.1 {
+            Some(&self.player2)
+        } else {
+            None
         }
     }
 
