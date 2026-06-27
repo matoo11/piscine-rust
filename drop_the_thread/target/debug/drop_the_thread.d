@@ -1,1 +1,0 @@
-/home/matooqy/Downloads/piscine-rust-1/drop_the_thread/target/debug/drop_the_thread: /home/matooqy/Downloads/piscine-rust-1/drop_the_thread/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/drop_the_thread/src/main.rs
