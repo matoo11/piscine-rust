@@ -1,8 +1,10 @@
 pub mod boss;
 pub mod member;
-use boss::Boss;
-use member::Member;
+
+use crate::boss::Boss;
+use crate::member::{Member, Role};
 use std::collections::{HashMap, HashSet};
+
 #[derive(Debug, PartialEq, Clone)]
 pub struct Mob {
     pub name: String,
@@ -14,7 +16,7 @@ pub struct Mob {
 
 impl Mob {
     pub fn new(name: &str, boss: Boss) -> Self {
-        Mob {
+        Self {
             name: name.to_string(),
             boss,
             members: HashMap::new(),
@@ -24,27 +26,28 @@ impl Mob {
     }
 
     pub fn recruit(&mut self, info: (&str, u32)) {
-        let (n, a) = info;
-        self.members.insert(n.to_string(), Member::new(a));
+        self.members
+            .insert(info.0.to_string(), Member::new(info.1));
     }
 
     pub fn attack(&mut self, other: &mut Mob) {
-        let p1 = self.power_combat_score();
-        let p2 = other.power_combat_score();
+        let my = self.power();
+        let his = other.power();
 
-        let (lose, win) = if p1 > p2 {
+        let (lose, win) = if my > his {
             (other, self)
         } else {
             (self, other)
         };
 
-        if let Some((n, _)) = lose
+        let key = lose
             .members
             .iter()
             .min_by_key(|(_, m)| m.age)
-            .map(|(n, m)| (n.clone(), m.clone()))
-        {
-            lose.members.remove(&n);
+            .map(|(n, _)| n.clone());
+
+        if let Some(k) = key {
+            lose.members.remove(&k);
         }
 
         if lose.members.is_empty() {
@@ -54,21 +57,27 @@ impl Mob {
         }
     }
 
-    pub fn steal(&mut self, other: &mut Mob, amount: u64) {
-        let x = amount.min(other.wealth);
+    pub fn steal(&mut self, other: &mut Mob, money: u64) {
+        let x = money.min(other.wealth);
         other.wealth -= x;
         self.wealth += x;
     }
 
     pub fn conquer_city(&mut self, mobs: &[&Mob], city: String) {
-        let found = mobs.iter().any(|m| m.cities.contains(&city));
-
-        if !found {
+        if mobs.iter().all(|m| !m.cities.contains(&city)) {
             self.cities.insert(city);
         }
     }
 
-    fn power_combat_score(&self) -> u32 {
-        self.members.values().map(|m| m.role as u32).sum()
+    fn power(&self) -> u32 {
+        self.members
+            .values()
+            .map(|m| match m.role {
+                Role::Associate => 1,
+                Role::Soldier => 2,
+                Role::Caporegime => 3,
+                Role::Underboss => 4,
+            })
+            .sum()
     }
 }
