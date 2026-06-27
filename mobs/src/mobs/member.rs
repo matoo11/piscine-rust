@@ -11,6 +11,7 @@ pub struct Member {
     pub role: Role,
     pub age: u32,
 }
+
 impl Member {
     pub fn new(age: u32) -> Self {
         Member {
