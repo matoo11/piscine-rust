@@ -1,3 +1,11 @@
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct GameSession {
+    pub id: u32,
+    pub p1: (String, u32),
+    pub p2: (String, u32),
+    pub nb_games: u32,
+}
+
 impl GameSession {
     pub fn new(id: u32, p1_name: String, p2_name: String, nb_games: u32) -> GameSession {
         GameSession {
