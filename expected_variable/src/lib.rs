@@ -1,51 +1,73 @@
-use case::CaseExt;
-
-pub fn expected_variable(compared: &str, expected: &str) -> Option<String> {
-    let lower = compared.to_lowercase();
-
-    if lower != lower.to_snake() && lower != lower.to_camel() {
+pub fn expected_variable(a: &str, b: &str) -> Option<String> {
+    if !check_case(a) {
         return None;
     }
 
-    let distance = edit_distance(&lower, &expected.to_lowercase());
+    let x = a.to_lowercase();
+    let y = b.to_lowercase();
 
-    let similarity = ((expected.len() as isize - distance as isize) as f64
-        / expected.len() as f64)
-        * 100.0;
+    let d = edit_distance(&x, &y);
 
-    if similarity > 50.0 {
-        Some(format!("{}%", similarity.round() as usize))
+    let n = y.len() as f64;
+    let p = ((n - d as f64) / n) * 100.0;
+
+    if p > 50.0 {
+        Some(format!("{:.0}%", p))
     } else {
         None
     }
 }
 
-fn edit_distance(a: &str, b: &str) -> usize {
-    let a: Vec<char> = a.chars().collect();
-    let b: Vec<char> = b.chars().collect();
+fn check_case(s: &str) -> bool {
+    snake(s) || camel(s)
+}
 
-    let mut dp = vec![vec![0; b.len() + 1]; a.len() + 1];
+fn snake(s: &str) -> bool {
+    s.contains('_') && s.chars().all(|c| c.is_alphanumeric() || c == '_')
+}
 
-    for i in 0..=a.len() {
+fn camel(s: &str) -> bool {
+    !s.contains('_')
+        && s.chars().all(|c| c.is_alphanumeric())
+        && s.chars().any(|c| c.is_uppercase())
+}
+
+pub fn edit_distance(a: &str, b: &str) -> usize {
+    let n = a.len();
+    let m = b.len();
+
+    if n == 0 {
+        return m;
+    }
+    if m == 0 {
+        return n;
+    }
+
+    let mut dp = vec![vec![0; m + 1]; n + 1];
+
+    for i in 0..=n {
         dp[i][0] = i;
     }
 
-    for j in 0..=b.len() {
+    for j in 0..=m {
         dp[0][j] = j;
     }
 
-    for i in 1..=a.len() {
-        for j in 1..=b.len() {
-            if a[i - 1] == b[j - 1] {
+    let x = a.as_bytes();
+    let y = b.as_bytes();
+
+    for i in 1..=n {
+        for j in 1..=m {
+            if x[i - 1] == y[j - 1] {
                 dp[i][j] = dp[i - 1][j - 1];
             } else {
-                dp[i][j] =
-                    1 + dp[i - 1][j]
-                        .min(dp[i][j - 1])
-                        .min(dp[i - 1][j - 1]);
+                dp[i][j] = 1 + std::cmp::min(
+                    std::cmp::min(dp[i - 1][j], dp[i][j - 1]),
+                    dp[i - 1][j - 1],
+                );
             }
         }
     }
 
-    dp[a.len()][b.len()]
+    dp[n][m]
 }
