@@ -1,11 +1,3 @@
-#[derive(Debug, Clone, Eq, PartialEq)]
-pub struct GameSession {
-    pub id: u32,
-    pub p1: (String, u32),
-    pub p2: (String, u32),
-    pub nb_games: u32,
-}
-
 impl GameSession {
     pub fn new(id: u32, p1_name: String, p2_name: String, nb_games: u32) -> GameSession {
         GameSession {
@@ -22,16 +14,14 @@ impl GameSession {
     }
 
     pub fn read_winner(&self) -> Option<&(String, u32)> {
-        if self.is_finished() {
-            if self.p1.1 > self.p2.1 {
-                Some(&self.p1)
-            } else if self.p2.1 > self.p1.1 {
-                Some(&self.p2)
-            } else {
-                None
-            }
-        } else {
-            None
+        if !self.is_finished() {
+            return None;
+        }
+
+        match self.p1.1.cmp(&self.p2.1) {
+            std::cmp::Ordering::Greater => Some(&self.p1),
+            std::cmp::Ordering::Less => Some(&self.p2),
+            std::cmp::Ordering::Equal => None,
         }
     }
 
