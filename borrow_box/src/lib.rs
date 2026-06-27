@@ -20,13 +20,13 @@ impl GameSession {
         self.max_games / 2 + 1
     }
 
-    fn game_over(&self) -> bool {
-        let win_score = self.needed_to_win();
-        self.player1.1 == win_score || self.player2.1 == win_score
+    fn is_finished(&self) -> bool {
+        let win = self.needed_to_win();
+        self.player1.1 >= win || self.player2.1 >= win
     }
 
     pub fn update_score(&mut self, name: &str) {
-        if self.game_over() {
+        if self.is_finished() {
             return;
         }
 
@@ -38,16 +38,14 @@ impl GameSession {
     }
 
     pub fn read_winner(&self) -> Option<&(String, u32)> {
-        if !self.game_over() {
+        if self.player1.1 == self.player2.1 {
             return None;
         }
 
         if self.player1.1 > self.player2.1 {
             Some(&self.player1)
-        } else if self.player2.1 > self.player1.1 {
-            Some(&self.player2)
         } else {
-            None
+            Some(&self.player2)
         }
     }
 
