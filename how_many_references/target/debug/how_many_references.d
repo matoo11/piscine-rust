@@ -1,0 +1,1 @@
+/home/matooqy/Downloads/piscine-rust-1/how_many_references/target/debug/how_many_references: /home/matooqy/Downloads/piscine-rust-1/how_many_references/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/how_many_references/src/main.rs
