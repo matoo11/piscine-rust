@@ -4,9 +4,16 @@ pub fn parse_into_boxed(s: String) -> Vec<Box<u32>> {
     for word in s.split_whitespace() {
         let value = if word.ends_with('k') {
             let num = &word[..word.len() - 1];
-            (num.parse::<f32>().unwrap() * 1000.0) as u32
+
+            match num.parse::<f64>() {
+                Ok(n) => (n * 1000.0).round() as u32,
+                Err(_) => 0,
+            }
         } else {
-            word.parse::<u32>().unwrap()
+            match word.parse::<f64>() {
+                Ok(n) => n.round() as u32,
+                Err(_) => 0,
+            }
         };
 
         result.push(Box::new(value));
