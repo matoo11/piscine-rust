@@ -16,16 +16,23 @@ pub fn get_diamond(c: char) -> Vec<String> {
 }
 
 fn build_line(i: usize, size: usize, width: usize) -> String {
-    let l = (b'A' + i as u8) as char;
-    if i == 0 {
-        let mut line = " ".repeat(size);
-        line.push('A');
-        line.push_str(&" ".repeat(size));
-        return line;
-    }
+    let ch = (b'A' + i as u8) as char;
 
-    let outer = " ".repeat(size - i);
-    let inner = " ".repeat(2 * i - 1);
+    let line = if i == 0 {
+        "A".to_string()
+    } else {
+        let inner = " ".repeat(2 * i - 1);
+        format!("{}{}{}", ch, inner, ch)
+    };
 
-    format!("{}{}{}{}", outer, l, inner, l)
+    let padding = width - line.len();
+    let left = padding / 2;
+    let right = padding - left;
+
+    format!(
+        "{}{}{}",
+        " ".repeat(left),
+        line,
+        " ".repeat(right)
+    )
 }
