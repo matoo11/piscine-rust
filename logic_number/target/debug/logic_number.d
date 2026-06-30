@@ -1,1 +1,0 @@
-/home/matooqy/Downloads/piscine-rust-1/logic_number/target/debug/logic_number: /home/matooqy/Downloads/piscine-rust-1/logic_number/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/logic_number/src/main.rs
