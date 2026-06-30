@@ -21,5 +21,5 @@ pub fn scytale_cipher(message: &str, size: usize) -> String {
         }
     }
 
-    result
+    result.trim_end().to_string()
 }
