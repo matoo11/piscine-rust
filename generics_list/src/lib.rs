@@ -35,7 +35,7 @@ impl<T> List<T> {
 
         while let Some(node) = current {
             count += 1;
-            current = node.next.as_deref();
+            current = node.next.as_ref();
         }
 
         count
