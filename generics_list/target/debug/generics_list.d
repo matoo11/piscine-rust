@@ -1,1 +1,0 @@
-/home/matooqy/Downloads/piscine-rust-1/generics_list/target/debug/generics_list: /home/matooqy/Downloads/piscine-rust-1/generics_list/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/generics_list/src/main.rs
