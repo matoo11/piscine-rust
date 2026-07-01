@@ -1,1 +1,0 @@
-/home/matooqy/Downloads/piscine-rust-1/delete_prefix/target/debug/delete_prefix: /home/matooqy/Downloads/piscine-rust-1/delete_prefix/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/delete_prefix/src/main.rs
