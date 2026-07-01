@@ -1,0 +1,1 @@
+/home/matooqy/Downloads/piscine-rust-1/blood_types/target/debug/blood_types: /home/matooqy/Downloads/piscine-rust-1/blood_types/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/blood_types/src/main.rs
