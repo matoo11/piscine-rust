@@ -1,1 +1,0 @@
-/home/matooqy/Downloads/piscine-rust-1/border_cross/target/debug/border_cross: /home/matooqy/Downloads/piscine-rust-1/border_cross/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/border_cross/src/main.rs
