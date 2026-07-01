@@ -1,1 +1,0 @@
-/home/matooqy/Downloads/piscine-rust-1/easy_traits/target/debug/easy_traits: /home/matooqy/Downloads/piscine-rust-1/easy_traits/src/lib.rs /home/matooqy/Downloads/piscine-rust-1/easy_traits/src/main.rs
